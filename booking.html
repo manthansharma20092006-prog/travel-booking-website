@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking - TravelIndia</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+        body { background:#f4f4f4; padding:20px; }
+        .back-link { display:inline-block; margin-bottom:15px; color:#007bff; font-weight:bold; font-size:0.95rem; }
+        .back-link:hover { text-decoration:underline; }
+        .container {
+            max-width:600px; margin:auto; background:white;
+            padding:30px; border-radius:12px; box-shadow:0 0 15px rgba(0,0,0,0.15);
+        }
+        .logo { text-align:center; font-size:1.5rem; font-weight:bold; color:#007bff; margin-bottom:5px; }
+        h2 { text-align:center; margin-bottom:25px; color:#333; font-size:1.4rem; }
+        label { font-weight:bold; margin-top:14px; display:block; color:#444; font-size:0.9rem; }
+        input, select {
+            width:100%; padding:10px 12px; margin-top:6px;
+            border-radius:6px; border:1px solid #ccc;
+            outline:none; transition:border 0.2s; font-size:0.95rem;
+        }
+        input:focus, select:focus { border-color:#007bff; }
+        input[readonly] { background:#f0f0f0; color:#555; cursor:not-allowed; }
+        button {
+            width:100%; padding:13px; background:#007bff; color:white;
+            border:none; margin-top:22px; font-size:1rem;
+            border-radius:6px; cursor:pointer; font-weight:bold; transition:background 0.3s;
+        }
+        button:hover { background:#0056cc; }
+        #successCard { display:none; text-align:center; padding:30px; }
+        #successCard .checkmark { font-size:4rem; margin-bottom:15px; }
+        #successCard h3 { color:#28a745; font-size:1.5rem; margin-bottom:10px; }
+        #successCard p { color:#555; margin-bottom:20px; line-height:1.8; }
+        #successCard a {
+            display:inline-block; padding:10px 25px;
+            background:#007bff; color:white; border-radius:6px; font-weight:bold;
+        }
+        #successCard a:hover { background:#0056cc; }
+        @media(max-width:600px) { .container { padding:20px 15px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Back to TravelIndia</a>
+        <div class="logo">✈️ TravelIndia</div>
+        <h2>Hotel Booking Form</h2>
+
+        <form id="bookingForm">
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="Enter your full name" required>
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter your phone number" required>
+            <label>Hotel Name</label>
+            <input type="text" id="hotelName" placeholder="Hotel name" readonly>
+            <label>Destination / City</label>
+            <input type="text" id="city" placeholder="City" readonly>
+            <label>Check-in Date</label>
+            <input type="date" id="checkin" required>
+            <label>Check-out Date</label>
+            <input type="date" id="checkout" required>
+            <label>No. of Guests</label>
+            <input type="number" id="guests" min="1" max="10" placeholder="Enter number of guests" required>
+            <label>Room Type</label>
+            <select id="room" required>
+                <option value="">-- Select Room Type --</option>
+                <option>AC Room</option>
+                <option>Non AC Room</option>
+                <option>Deluxe Room</option>
+                <option>Suite Room</option>
+            </select>
+            <label>Payment Method</label>
+            <select id="payment" required>
+                <option value="">-- Select Payment Method --</option>
+                <option>UPI</option>
+                <option>Credit/Debit Card</option>
+                <option>Cash on Arrival</option>
+            </select>
+            <button type="submit">Confirm Booking 🏨</button>
+        </form>
+
+        <div id="successCard">
+            <div class="checkmark">🎉</div>
+            <h3>Booking Confirmed!</h3>
+            <p id="successDetails"></p>
+            <a href="index.html">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:3000';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has("hotel")) document.getElementById("hotelName").value = urlParams.get("hotel");
+        if (urlParams.has("city")) document.getElementById("city").value = urlParams.get("city");
+
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("checkin").setAttribute("min", today);
+        document.getElementById("checkout").setAttribute("min", today);
+        document.getElementById("checkin").addEventListener("change", function () {
+            document.getElementById("checkout").setAttribute("min", this.value);
+        });
+
+        document.getElementById("bookingForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const hotel = document.getElementById("hotelName").value.trim();
+            const city = document.getElementById("city").value.trim();
+            const checkin = document.getElementById("checkin").value;
+            const checkout = document.getElementById("checkout").value;
+            const guests = document.getElementById("guests").value;
+            const room = document.getElementById("room").value;
+            const payment = document.getElementById("payment").value;
+
+            if (!name || !email || !phone || !checkin || !checkout || !guests || !room || !payment) {
+                alert("⚠️ Please fill all fields!"); return;
+            }
+            if (new Date(checkout) <= new Date(checkin)) {
+                alert("⚠️ Check-out date must be AFTER Check-in date!"); return;
+            }
+            if (phone.length < 10) {
+                alert("⚠️ Please enter a valid phone number!"); return;
+            }
+
+            try {
+                await fetch(`${API}/booking`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone, hotel, city, checkin, checkout, guests, room, payment })
+                });
+            } catch (err) {}
+
+            document.getElementById("bookingForm").style.display = "none";
+            document.getElementById("successCard").style.display = "block";
+            document.getElementById("successDetails").innerHTML =
+                `<strong>${name}</strong>, your booking at <strong>${hotel}</strong> in <strong>${city}</strong> is confirmed!<br><br>
+                📅 Check-in: <strong>${checkin}</strong> | Check-out: <strong>${checkout}</strong><br>
+                👥 Guests: <strong>${guests}</strong> | Room: <strong>${room}</strong><br>
+                💳 Payment: <strong>${payment}</strong><br><br>
+                Confirmation will be sent to <strong>${email}</strong>`;
+        });
+    </script>
+</body>
+</html>

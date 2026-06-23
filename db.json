@@ -1,0 +1,26 @@
+{
+  "users": [
+    {
+      "id": 1782212771596,
+      "name": "manthan sharma",
+      "email": "manthansharma20092006@gmail.com",
+      "password": "Manthan@123"
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1782212832763,
+      "name": "manthan sharma",
+      "email": "manthansharma20092006@gmail.com",
+      "phone": "08082079193",
+      "hotel": "Dev Mahal - A Boutique Heritage Hotel",
+      "city": "Jaipur",
+      "checkin": "2026-06-25",
+      "checkout": "2026-06-29",
+      "guests": "5",
+      "room": "Deluxe Room",
+      "payment": "UPI"
+    }
+  ],
+  "contacts": []
+}
